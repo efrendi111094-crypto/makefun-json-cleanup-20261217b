@@ -31,6 +31,19 @@ const cleaned = [...firstById.values()].sort((a, b) =>
 process.stdout.write(JSON.stringify(cleaned) + "\\n");
 `;
 
+// Wrapper-side gate check only: the generated program text is unchanged.
+if (program.length < 1 || program.length > 1000) {
+  throw new Error(`program is ${program.length} chars, gate allows 1..1000`);
+}
+for (const piece of ["new Map()", "firstById.has(record.id)", "JSON.stringify(cleaned)"]) {
+  if (!program.includes(piece)) {
+    throw new Error(`generated program is missing: ${piece}`);
+  }
+}
+if (!program.endsWith("\n")) {
+  throw new Error("generated program must end with a newline");
+}
+
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), program, "utf8");
